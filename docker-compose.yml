@@ -1,0 +1,27 @@
+services:
+  vault:
+    image: hashicorp/vault:1.15
+    container_name: fridge-bot-vault
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    command: vault server -config=/vault/config/local.hcl
+    volumes:
+      - vault-data:/vault/file
+      - ./infra/vault:/vault/config
+
+  fridge-bot:
+    build: .
+    depends_on:
+      - vault
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    command: python -m src.main
+
+volumes:
+  vault-data:
